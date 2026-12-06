@@ -1,0 +1,71 @@
+digraph Procesos {
+  rankdir=TB; nodesep=0.35; ranksep=0.4; newrank=true; compound=true;
+  graph [fontname="Helvetica", pad=0.3, bgcolor="white", label="Diagramas de flujo de los procesos principales - DUTS Wallet", labelloc=t, fontsize=22];
+  node  [fontname="Helvetica", fontsize=10.5, style="filled", fillcolor="#F3ECEC", color="#3F2021", penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#3F2021"];
+
+  subgraph cluster_t { label="A. Transferencia entre estudiantes"; fontsize=14; style="rounded,filled"; fillcolor="#FAF7F7"; color="#3F2021";
+    t0 [label="INICIO", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    t1 [label="Ingresar código destino,\nmonto y nota", shape=parallelogram, fillcolor="#E4EEF7"];
+    t2 [label="¿Monto entero\nmayor que 0?", shape=diamond, fillcolor="#FBE9C6"];
+    t3 [label="¿Destino existe y\nes otro estudiante?", shape=diamond, fillcolor="#FBE9C6"];
+    t4 [label="¿Saldo ≥ monto?", shape=diamond, fillcolor="#FBE9C6"];
+    t5 [label="Debitar al origen y\nacreditar al destino", shape=box];
+    t6 [label="Registrar 2 movimientos\n(enviada y recibida)", shape=box];
+    t7 [label="Guardar usuarios\ny movimientos", shape=box];
+    te [label="Mostrar mensaje de error", shape=box, fillcolor="#FDEBEB"];
+    t8 [label="FIN", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    t0 -> t1 -> t2; t2 -> t3 [label="Sí"]; t3 -> t4 [label="Sí"]; t4 -> t5 [label="Sí"];
+    t5 -> t6 -> t7 -> t8;
+    t2 -> te [label="No"]; t3 -> te [label="No"]; t4 -> te [label="No"]; te -> t8;
+  }
+
+  subgraph cluster_a { label="B. Registrar asistencia (administrador)"; fontsize=14; style="rounded,filled"; fillcolor="#FAF7F7"; color="#3F2021";
+    a0 [label="INICIO", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    a1 [label="Elegir novedad e ingresar\ncódigo del estudiante", shape=parallelogram, fillcolor="#E4EEF7"];
+    a2 [label="¿Novedad y estudiante\nexisten?", shape=diamond, fillcolor="#FBE9C6"];
+    a3 [label="¿Ya registró asistencia\na esta novedad?", shape=diamond, fillcolor="#FBE9C6"];
+    a4 [label="Acreditar la recompensa\nen DUTS", shape=box];
+    a5 [label="Registrar movimiento\n«Asistencia a evento»", shape=box];
+    a6 [label="Guardar asistencia\ny saldo", shape=box];
+    ae [label="Mostrar mensaje de error", shape=box, fillcolor="#FDEBEB"];
+    a7 [label="FIN", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    a0 -> a1 -> a2; a2 -> a3 [label="Sí"]; a3 -> a4 [label="No"]; a4 -> a5 -> a6 -> a7;
+    a2 -> ae [label="No"]; a3 -> ae [label="Sí"]; ae -> a7;
+  }
+
+  subgraph cluster_c { label="C. CRUD de DUTS (administrador)"; fontsize=14; style="rounded,filled"; fillcolor="#FAF7F7"; color="#3F2021";
+    c0 [label="INICIO", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    c1 [label="Ver movimientos\n(filtro por estudiante)", shape=box];
+    c2 [label="¿Qué acción?", shape=diamond, fillcolor="#FBE9C6"];
+    c3 [label="CREAR: ingresar código,\nmonto y descripción", shape=parallelogram, fillcolor="#E4EEF7"];
+    c4 [label="Acreditar y registrar\nmovimiento «Recarga»", shape=box];
+    c5 [label="ACTUALIZAR / ELIMINAR:\nseleccionar un movimiento", shape=parallelogram, fillcolor="#E4EEF7"];
+    c6 [label="¿Es recarga o ajuste?", shape=diamond, fillcolor="#FBE9C6"];
+    c7 [label="Aplicar el cambio y recalcular\nel saldo desde el historial", shape=box];
+    c8 [label="¿Algún saldo\nquedó negativo?", shape=diamond, fillcolor="#FBE9C6"];
+    c9 [label="Guardar en archivos", shape=box];
+    ce [label="Deshacer cambio y\nmostrar error", shape=box, fillcolor="#FDEBEB"];
+    c10 [label="FIN", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    c0 -> c1 -> c2; c2 -> c3 [label="Crear"]; c3 -> c4 -> c9;
+    c2 -> c5 [label="Actualizar /\nEliminar"]; c5 -> c6; c6 -> c7 [label="Sí"]; c6 -> ce [label="No"];
+    c7 -> c8; c8 -> ce [label="Sí"]; c8 -> c9 [label="No"]; c9 -> c10; ce -> c10;
+  }
+
+  subgraph cluster_l { label="D. Inicio de sesión y bloqueo"; fontsize=14; style="rounded,filled"; fillcolor="#FAF7F7"; color="#3F2021";
+    l0 [label="INICIO", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    l1 [label="Ingresar código\ny contraseña", shape=parallelogram, fillcolor="#E4EEF7"];
+    l2 [label="¿Campos completos\ny usuario existe?", shape=diamond, fillcolor="#FBE9C6"];
+    l3 [label="¿Cuenta bloqueada?", shape=diamond, fillcolor="#FBE9C6"];
+    l4 [label="¿Contraseña correcta\n(hash SHA-256)?", shape=diamond, fillcolor="#FBE9C6"];
+    l5 [label="Intentos = 0\nAbrir menú según rol", shape=box];
+    l6 [label="Intentos + 1", shape=box, fillcolor="#FDEBEB"];
+    l7 [label="¿Intentos ≥ 3?", shape=diamond, fillcolor="#FBE9C6"];
+    l8 [label="Bloquear cuenta\n(solo el admin la desbloquea)", shape=box, fillcolor="#FDEBEB"];
+    le [label="Mostrar error", shape=box, fillcolor="#FDEBEB"];
+    l9 [label="FIN", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+    l0 -> l1 -> l2; l2 -> l3 [label="Sí"]; l2 -> le [label="No"];
+    l3 -> le [label="Sí"]; l3 -> l4 [label="No"]; l4 -> l5 [label="Sí"]; l4 -> l6 [label="No"];
+    l6 -> l7; l7 -> l8 [label="Sí"]; l7 -> le [label="No"]; l8 -> le; le -> l9; l5 -> l9;
+  }
+}

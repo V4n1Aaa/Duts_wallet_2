@@ -1,0 +1,123 @@
+digraph DUTS {
+  rankdir=BT; nodesep=0.35; ranksep=0.7; compound=true;
+  graph [fontname="Helvetica", pad=0.3, bgcolor="white", label="Diagrama de clases - DUTS Wallet (UTS)", labelloc=t, fontsize=22];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=9, arrowsize=0.9];
+
+  Usuario [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF7E0">
+    <tr><td bgcolor="#F0C060"><b><i>Usuario</i></b><br/>«abstracta»</td></tr>
+    <tr><td align="left">- codigo, nombre, correo : String<br align="left"/>- passwordHash : String<br align="left"/>- intentosFallidos : int<br align="left"/>- bloqueado : boolean<br align="left"/></td></tr>
+    <tr><td align="left">+ <i>getRol() : String</i><br align="left"/>+ <i>getDescripcionPerfil() : String</i><br align="left"/>+ verificarPassword(String) : boolean<br align="left"/>+ registrarIntentoFallido() : void<br align="left"/>+ reiniciarIntentos() : void<br align="left"/></td></tr></table>>];
+
+  Estudiante [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5EE">
+    <tr><td bgcolor="#8FD0B0"><b>Estudiante</b></td></tr>
+    <tr><td align="left">- carrera : String<br align="left"/>- semestre : int<br align="left"/>- saldo : long<br align="left"/>+ META_DUTS : long = 70000<br align="left"/>+ MAX_SEMESTRES : int = 10<br align="left"/></td></tr>
+    <tr><td align="left">+ acreditar(long) : void<br align="left"/>+ debitar(long) : void<br align="left"/>+ getProgreso() : int<br align="left"/>+ getFaltante() : long<br align="left"/></td></tr></table>>];
+
+  Administrador [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#E8F5EE">
+    <tr><td bgcolor="#8FD0B0"><b>Administrador</b></td></tr>
+    <tr><td align="left">- dependencia : String<br align="left"/></td></tr>
+    <tr><td align="left">+ getRol() : String<br align="left"/>+ getDescripcionPerfil() : String<br align="left"/></td></tr></table>>];
+
+  CuentaDuts [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF0FB">
+    <tr><td bgcolor="#A9C0EE">«interface»<br/><b>CuentaDuts</b></td></tr>
+    <tr><td align="left">+ getSaldo() : long<br align="left"/>+ acreditar(long) : void<br align="left"/>+ debitar(long) : void<br align="left"/></td></tr></table>>];
+
+  Movimiento [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>Movimiento</b></td></tr>
+    <tr><td align="left">- codigoUsuario : String<br align="left"/>- fecha : LocalDateTime<br align="left"/>- tipo : TipoMovimiento<br align="left"/>- monto, saldoResultante : long<br align="left"/>- descripcion : String<br align="left"/></td></tr></table>>];
+
+  Novedad [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>Novedad</b></td></tr>
+    <tr><td align="left">- id : int<br align="left"/>- titulo, descripcion, lugar : String<br align="left"/>- fecha : LocalDate<br align="left"/>- recompensa : long<br align="left"/></td></tr></table>>];
+
+  Asistencia [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>Asistencia</b></td></tr>
+    <tr><td align="left">- idNovedad : int<br align="left"/>- codigoEstudiante : String<br align="left"/>- fecha : LocalDateTime<br align="left"/></td></tr></table>>];
+
+  TipoMovimiento [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EAFB">
+    <tr><td bgcolor="#CFB3EE">«enum»<br/><b>TipoMovimiento</b></td></tr>
+    <tr><td align="left">TRANSFERENCIA_ENVIADA<br align="left"/>TRANSFERENCIA_RECIBIDA<br align="left"/>ASISTENCIA_EVENTO<br align="left"/>RECARGA<br align="left"/>AJUSTE<br align="left"/></td></tr></table>>];
+
+  Periodo [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#F3EAFB">
+    <tr><td bgcolor="#CFB3EE">«enum»<br/><b>Periodo</b></td></tr>
+    <tr><td align="left">SEMANAL, MENSUAL,<br align="left"/>SEMESTRAL, ANUAL<br align="left"/></td></tr></table>>];
+
+  IPersistencia [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#EAF0FB">
+    <tr><td bgcolor="#A9C0EE">«interface»<br/><b>IPersistencia&lt;T&gt;</b></td></tr>
+    <tr><td align="left">+ cargar() : List&lt;T&gt;<br align="left"/>+ guardar(List&lt;T&gt;) : void<br align="left"/></td></tr></table>>];
+
+  ArchivoTexto [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>ArchivoTexto&lt;T&gt;</b></td></tr>
+    <tr><td align="left">- ruta : Path<br align="left"/>- aLinea, deLinea : Function<br align="left"/></td></tr>
+    <tr><td align="left">+ cargar() : List&lt;T&gt;<br align="left"/>+ guardar(List&lt;T&gt;) : void<br align="left"/></td></tr></table>>];
+
+  Datos [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>Datos</b></td></tr>
+    <tr><td align="left">- usuarios : List&lt;Usuario&gt;<br align="left"/>- movimientos : List&lt;Movimiento&gt;<br align="left"/>- novedades : List&lt;Novedad&gt;<br align="left"/>- asistencias : List&lt;Asistencia&gt;<br align="left"/></td></tr>
+    <tr><td align="left">+ cargarTodo() / guardarTodo()<br align="left"/>+ buscarUsuario(String) : Usuario<br align="left"/>+ sembrarSiVacio() : void<br align="left"/></td></tr></table>>];
+
+  ServicioUsuarios [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>ServicioUsuarios</b></td></tr>
+    <tr><td align="left">+ registrarEstudiante(..., semestre, ...) : Estudiante<br align="left"/>+ login(codigo, password) : Usuario<br align="left"/>+ cambiarPassword(...) / editarPerfil(...)<br align="left"/>+ ranking(int) : List&lt;Estudiante&gt;<br align="left"/>+ desbloquear(Usuario) : void<br align="left"/></td></tr></table>>];
+
+  ServicioFinanzas [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>ServicioFinanzas</b></td></tr>
+    <tr><td align="left">+ transferir(origen, destino, monto, nota)<br align="left"/>+ acreditar(Estudiante, long, tipo, desc)<br align="left"/>+ movimientosDe(codigo, filtro) : List&lt;Movimiento&gt;<br align="left"/>+ promedio(codigo, Periodo) : double<br align="left"/>+ saldoDiario(codigo, dias) : long[]<br align="left"/>+ recargar(codigo, monto, desc) : Movimiento<br align="left"/>+ actualizarMovimiento(m, monto, desc)<br align="left"/>+ eliminarMovimiento(m)<br align="left"/>+ exportarCsv(codigo, Path) : void<br align="left"/></td></tr></table>>];
+
+  ServicioNovedades [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>ServicioNovedades</b></td></tr>
+    <tr><td align="left">+ crear(...) / actualizar(...) / eliminar(id)<br align="left"/>+ buscar(texto) : List&lt;Novedad&gt;<br align="left"/>+ registrarAsistencia(idNovedad, codigo)<br align="left"/></td></tr></table>>];
+
+  Mantenimiento [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>Mantenimiento</b></td></tr>
+    <tr><td align="left">+ registrarError(String) : void {static}<br align="left"/>+ verificarIntegridad() : List&lt;String&gt;<br align="left"/>+ corregirAutomaticamente() : List&lt;String&gt;<br align="left"/></td></tr></table>>];
+
+  DutsException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FDEBEB">
+    <tr><td bgcolor="#F0A5A5"><b>DutsException</b><br/>extends Exception</td></tr></table>>];
+  ValidacionException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FDEBEB"><tr><td><b>ValidacionException</b></td></tr></table>>];
+  SaldoInsuficienteException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FDEBEB"><tr><td><b>SaldoInsuficienteException</b></td></tr></table>>];
+  CredencialesInvalidasException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FDEBEB"><tr><td><b>CredencialesInvalidasException</b></td></tr></table>>];
+  CuentaBloqueadaException [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FDEBEB"><tr><td><b>CuentaBloqueadaException</b></td></tr></table>>];
+
+  Validador [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFFFFF">
+    <tr><td bgcolor="#DDDDDD"><b>Validador</b><br/>«utilidad»</td></tr>
+    <tr><td align="left">+ requerido / codigo / nombre / correo<br align="left"/>+ password / enteroPositivo / fecha / semestre<br align="left"/></td></tr></table>>];
+
+  GUI [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#FFF0F0">
+    <tr><td bgcolor="#F4B8B8"><b>Capa GUI (Java Swing)</b></td></tr>
+    <tr><td align="left">InicioFrame, LoginFrame, RegistroFrame, MenuPrincipalFrame<br align="left"/>PanelDashboard, PanelDashboardAdmin, PanelDuts (CRUD)<br align="left"/>PanelTransferencia, PanelMovimientos, Graficos<br align="left"/>PanelNovedades, PanelAsistencia, PanelRanking, PanelPerfil<br align="left"/>PanelCalculadora, PanelHorario, PanelMantenimiento<br align="left"/>Tema (claro/oscuro), Ui, «interface» Refrescable<br align="left"/></td></tr></table>>];
+
+  // herencia
+  Estudiante -> Usuario [arrowhead=empty];
+  Administrador -> Usuario [arrowhead=empty];
+  ValidacionException -> DutsException [arrowhead=empty];
+  SaldoInsuficienteException -> DutsException [arrowhead=empty];
+  CredencialesInvalidasException -> DutsException [arrowhead=empty];
+  CuentaBloqueadaException -> DutsException [arrowhead=empty];
+  // realización de interfaces
+  Estudiante -> CuentaDuts [arrowhead=empty, style=dashed];
+  ArchivoTexto -> IPersistencia [arrowhead=empty, style=dashed];
+  // asociaciones
+  Movimiento -> TipoMovimiento [arrowhead=vee, label="tipo"];
+  Movimiento -> Estudiante [arrowhead=vee, style=dashed, label="codigoUsuario", constraint=false];
+  Asistencia -> Novedad [arrowhead=vee, label="idNovedad"];
+  Datos -> Usuario [dir=back, arrowtail=odiamond, arrowhead=none];
+  Datos -> Movimiento [dir=back, arrowtail=odiamond, arrowhead=none];
+  Datos -> Novedad [dir=back, arrowtail=odiamond, arrowhead=none];
+  Datos -> Asistencia [dir=back, arrowtail=odiamond, arrowhead=none];
+  Datos -> ArchivoTexto [arrowhead=vee, label="usa 4"];
+  ServicioUsuarios -> Datos [arrowhead=vee, style=dashed];
+  ServicioFinanzas -> Datos [arrowhead=vee, style=dashed];
+  ServicioNovedades -> Datos [arrowhead=vee, style=dashed];
+  ServicioNovedades -> ServicioFinanzas [arrowhead=vee, label="acredita DUTS"];
+  Mantenimiento -> Datos [arrowhead=vee, style=dashed];
+  ServicioFinanzas -> Periodo [arrowhead=vee, style=dashed];
+  ServicioUsuarios -> Validador [arrowhead=vee, style=dashed];
+  ServicioFinanzas -> SaldoInsuficienteException [arrowhead=vee, style=dashed, label="lanza"];
+  ServicioUsuarios -> CuentaBloqueadaException [arrowhead=vee, style=dashed, label="lanza"];
+  GUI -> ServicioUsuarios [arrowhead=vee, style=dashed];
+  GUI -> ServicioFinanzas [arrowhead=vee, style=dashed];
+  GUI -> ServicioNovedades [arrowhead=vee, style=dashed];
+  GUI -> Mantenimiento [arrowhead=vee, style=dashed];
+}

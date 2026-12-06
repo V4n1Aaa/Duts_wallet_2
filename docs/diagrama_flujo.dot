@@ -1,0 +1,75 @@
+digraph Flujo {
+  rankdir=TB; nodesep=0.4; ranksep=0.45;
+  graph [fontname="Helvetica", pad=0.3, bgcolor="white", label="Diagrama de flujo general - DUTS Wallet (UTS)", labelloc=t, fontsize=22];
+  node  [fontname="Helvetica", fontsize=11, style="filled", fillcolor="#F3ECEC", color="#3F2021", penwidth=1.2];
+  edge  [fontname="Helvetica", fontsize=10, color="#3F2021"];
+
+  // Convención: elipse = inicio/fin, rectángulo = proceso, rombo = decisión, paralelogramo = entrada/salida
+  inicio [label="INICIO", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+  fin    [label="FIN", shape=ellipse, fillcolor="#3F2021", fontcolor=white];
+
+  cargar [label="Cargar datos desde\nlos archivos data/*.txt", shape=box];
+  hayUsu [label="¿Hay\nusuarios?", shape=diamond, fillcolor="#FBE9C6"];
+  semilla [label="Crear datos de demostración\n(1 admin, 8 estudiantes, 4 novedades)", shape=box];
+  menu   [label="MENÚ INICIAL\n(InicioFrame)", shape=box, style="filled,rounded", fillcolor="#E4D2D2"];
+  opcion [label="¿Qué elige\nel usuario?", shape=diamond, fillcolor="#FBE9C6"];
+
+  // registro
+  regForm [label="Ingresar código, nombre, correo,\ncarrera, semestre y contraseña", shape=parallelogram, fillcolor="#E4EEF7"];
+  regVal  [label="¿Datos válidos y\ncódigo/correo únicos?", shape=diamond, fillcolor="#FBE9C6"];
+  regErr  [label="Mostrar mensaje de error", shape=box, fillcolor="#FDEBEB"];
+  regOk   [label="Guardar estudiante\n(saldo 0, contraseña con SHA-256)", shape=box];
+
+  // login
+  logForm [label="Ingresar código y contraseña", shape=parallelogram, fillcolor="#E4EEF7"];
+  logBloq [label="¿Cuenta\nbloqueada?", shape=diamond, fillcolor="#FBE9C6"];
+  logOk   [label="¿Credenciales\ncorrectas?", shape=diamond, fillcolor="#FBE9C6"];
+  logFail [label="Sumar intento fallido\n(al 3.º se bloquea la cuenta)", shape=box, fillcolor="#FDEBEB"];
+  logMsg  [label="Mostrar error\n(o aviso de bloqueo)", shape=box, fillcolor="#FDEBEB"];
+  rol     [label="¿Rol del\nusuario?", shape=diamond, fillcolor="#FBE9C6"];
+
+  // estudiante
+  menuEst [label="MENÚ DEL ESTUDIANTE", shape=box, style="filled,rounded", fillcolor="#E4D2D2"];
+  opEst   [label="Dashboard · Transferir · Movimientos · Novedades\nRanking · Calculadora · Horario · Perfil", shape=box];
+  // admin
+  menuAdm [label="MENÚ DEL ADMINISTRADOR", shape=box, style="filled,rounded", fillcolor="#E4D2D2"];
+  opAdm   [label="Dashboard · Novedades (CRUD) · DUTS (CRUD)\nAsistencia · Ranking · Mantenimiento · Perfil", shape=box];
+
+  guardar [label="Guardar cambios en los archivos\ny actualizar la pantalla", shape=box];
+  mas     [label="¿Cerrar\nsesión?", shape=diamond, fillcolor="#FBE9C6"];
+
+  inicio -> cargar -> hayUsu;
+  hayUsu -> semilla [label="No"];
+  hayUsu -> menu [label="Sí"];
+  semilla -> menu;
+  menu -> opcion;
+  opcion -> regForm [label="Registrarse"];
+  opcion -> logForm [label="Iniciar sesión"];
+  opcion -> fin [label="Salir"];
+
+  regForm -> regVal;
+  regVal -> regErr [label="No"];
+  regErr -> regForm;
+  regVal -> regOk [label="Sí"];
+  regOk -> logForm [label="Ir al login"];
+
+  logForm -> logBloq;
+  logBloq -> logMsg [label="Sí"];
+  logBloq -> logOk [label="No"];
+  logOk -> logFail [label="No"];
+  logFail -> logMsg;
+  logMsg -> logForm [label="Reintentar", constraint=false];
+  logOk -> rol [label="Sí\n(reinicia intentos)"];
+
+  rol -> menuEst [label="Estudiante"];
+  rol -> menuAdm [label="Administrador"];
+  menuEst -> opEst -> guardar;
+  menuAdm -> opAdm -> guardar;
+  guardar -> mas;
+  mas -> opEst [label="No (Estudiante)", constraint=false, style=dashed];
+  mas -> opAdm [label="No (Admin)", constraint=false, style=dashed];
+  mas -> menu [label="Sí", constraint=false];
+
+  {rank=same; regForm; logForm;}
+  {rank=same; menuEst; menuAdm;}
+}
